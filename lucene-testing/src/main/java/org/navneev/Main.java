@@ -8,6 +8,11 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
+ * Huge shoutout to https://github.com/0ctopus13prime for the initial code that inspired this example.
+ */
+
+
+/**
  * This class demonstrates the issue with Lucene's MMapDirectory and shared arenas.
  * It opens two files in a loop, which keeps the shared arena alive, preventing memory release.
  * <br><br>
@@ -16,6 +21,10 @@ import java.nio.file.Path;
  * This will run the main method with 3000 iterations.
  * You can adjust the number of iterations as needed.
  * <br><br>
+ * If you want to change the lucene version use
+ * <code>./gradlew run  -Dlucene.version=9.12.0 --args="3000" </code>
+ * default version is 10.2.0.
+ * 
  * <b>Note: Ensure that you are using JDK21 or later, as this code uses features that are not available in earlier versions.</b
  * <br><br>
  * Note: This code is intended to demonstrate a memory leak issue with Lucene's MMapDirectory. <br><br>
