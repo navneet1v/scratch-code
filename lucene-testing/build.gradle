@@ -1,0 +1,77 @@
+apply plugin: 'java'
+apply plugin: 'application'
+apply plugin: 'idea'
+
+mainClassName = 'org.navneev.Main'
+
+run {
+    if (project.hasProperty('appArgs')) {
+        args Eval.me(appArgs)
+    }
+}
+
+group = 'org.navneev'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenLocal()
+    maven { url "https://aws.oss.sonatype.org/content/repositories/snapshots" }
+    mavenCentral()
+    maven { url "https://plugins.gradle.org/m2/" }
+    maven { url "https://archiva-repository.apache.org/archiva/repository/snapshots/" }
+}
+
+/*
+  If you want to use the latest snapshot version you can generate it by using cloning lucene and install locally into maven
+  `./gradlew clean assemble publishToMavenLocal`
+ */
+
+/*
+  To build with a different version of lucene you can use
+  ./gradlew clean build -Dlucene.version=9.8.0
+ */
+def version = System.getProperty("lucene.version", "10.2.0")
+
+dependencies {
+    implementation "org.apache.lucene:lucene-core:${version}"
+    implementation "org.apache.lucene:lucene-codecs:${version}"
+    implementation "org.apache.lucene:lucene-queries:${version}"
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+idea {
+    module {
+        downloadJavadoc = true
+        downloadSources = true
+    }
+}
+
+configurations {
+    luceneSources
+}
+
+dependencies {
+    luceneSources "org.apache.lucene:lucene-core:${version}"
+}
+
+test {
+    useJUnitPlatform()
+}
+
+sourceCompatibility = targetCompatibility = "21"
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'org.navneev.Main'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+task release {
+    dependsOn build
+    description 'Builds and packages the application for release'
+}
