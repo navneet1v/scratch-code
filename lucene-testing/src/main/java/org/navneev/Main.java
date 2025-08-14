@@ -16,14 +16,20 @@ import java.nio.file.Path;
  * This class demonstrates the issue with Lucene's MMapDirectory and shared arenas.
  * It opens two files in a loop, which keeps the shared arena alive, preventing memory release.
  * <br><br>
+ * 
  * To run this code do:
  * <code>./gradlew run  --args="3000"</code>
  * This will run the main method with 3000 iterations.
  * You can adjust the number of iterations as needed.
  * <br><br>
- * If you want to change the lucene version use
- * <code>./gradlew run  -Dlucene.version=9.12.0 --args="3000" </code>
- * default version is 10.2.0.
+ * If you want to change the lucene version use or max permits per shared arena use the following command:
+ * <br><br>
+  * <code>./gradlew run  -Dlucene.version=<version> -Dorg.apache.lucene.store.MMapDirectory.sharedArenaMaxPermits=<max_permits> --args="3000" </code>
+ * where <version> is the Lucene version you want to use (e.g., 9.12.0, 10.2.0, etc.).
+ * <br><br>
+ * The <max_permits> is the maximum number of shared arenas that can be created.
+ * The default value is 1, which means only one shared arena can be created.
+ * If you want to allow more shared arenas, you can increase this value. or not set it to ensure that it picks default value.
  * 
  * <b>Note: Ensure that you are using JDK21 or later, as this code uses features that are not available in earlier versions.</b
  * <br><br>
@@ -52,12 +58,15 @@ public class Main {
         long pid = ProcessHandle.current().pid();
         System.out.println("PID: " + pid);
         System.out.println("while true; do echo '###############'; cat /proc/" + pid + "/maps | grep '2GB'; sleep 2; done");
+        System.out.println("********* Lucene Version: " + org.apache.lucene.util.Version.LATEST.toString() + " *********");
 
         // Define Lucene directory
         String dirPath = "test-directory";
         String fileName1 = "_9z_2GB_0.fdt";
         String fileName2 = "_9z_2GB_1.fdt";
         MMapDirectory dir = new MMapDirectory(Path.of(dirPath));
+        // This allows files to FD to be closed since there is no grouping function.
+        //dir.setGroupingFunction(MMapDirectory.NO_GROUPING);
 
         // Load one file. This will create a shared arena inside.
         IndexInput in = dir.openInput(fileName1, IOContext.DEFAULT);
